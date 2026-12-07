@@ -1,5 +1,13 @@
 # AegisApex
 
+[![CI](https://github.com/kl2412018279-ux/AegisApex/actions/workflows/ci.yml/badge.svg)](https://github.com/kl2412018279-ux/AegisApex/actions/workflows/ci.yml)
+![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white)
+
+**Live demo:** [aegis-apex.vercel.app](https://aegis-apex.vercel.app/login) (the demo login is shown on the sign-in page; it is a read-only viewer account with sample devices).
+
 Network device security posture for multi-vendor fleets: SSH config and version collection, deterministic CIS checks with compliance mapping, CVE intelligence (NVD + CISA KEV + EPSS), configuration change tracking, alerting, and an approval-gated remediation workflow. An LLM (Groq) writes summaries but never decides a risk rating on its own.
 
 Three parts:
@@ -9,6 +17,36 @@ Three parts:
 - **`dashboard/`**: a Next.js app and API (Vercel-ready). It handles auth and roles, the rule engine, CVE intelligence, the AI calls, alerts and cron.
 
 The dashboard never connects to devices. It queues jobs in `agent_jobs`; the agent, running somewhere that can reach the devices, picks them up.
+
+```mermaid
+flowchart LR
+    subgraph net["Company network"]
+        dev["Routers, switches,<br/>firewalls"]
+        agent["Python agent<br/>(Netmiko, SSH)"]
+        agent <-->|"SSH, pinned host keys"| dev
+    end
+    subgraph cloud["Supabase"]
+        db[("PostgreSQL + RLS<br/>Vault, Realtime")]
+        jobs[["agent_jobs queue"]]
+    end
+    subgraph web["Vercel"]
+        dash["Next.js dashboard<br/>+ API routes"]
+    end
+    agent -->|"outbound HTTPS only"| db
+    agent -->|"claims jobs"| jobs
+    dash <-->|"reads / writes"| db
+    dash -->|"queues jobs"| jobs
+    dash --> groq["Groq LLM<br/>(redacted input)"]
+    dash --> intel["NVD, CISA KEV, EPSS"]
+    dash --> alerts["Slack, Teams, email"]
+    users(["Users"]) -->|"sign in"| dash
+```
+
+### How the risk level is decided
+
+1. The CIS rule engine (`dashboard/lib/cisBenchmarks.ts`) checks the configuration. The most severe failed rule sets the **risk floor**.
+2. The LLM writes a summary and suggests fixes. Its own rating is capped at one level above the floor, or not raised at all when the floor is LOW (`dashboard/lib/risk.ts`).
+3. The final risk is the higher of the floor and the capped AI rating, so the AI can add caution but can never make a device look safer than the rules found.
 
 ## Features
 
