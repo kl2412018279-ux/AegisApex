@@ -143,6 +143,8 @@ cd agent && pip install -r requirements-dev.txt && python -m pytest -q tests
 
 CI (`.github/workflows/ci.yml`) runs the dashboard checks, the agent tests and the migration/RLS test against Postgres 16.
 
+Dependabot (`.github/dependabot.yml`) opens weekly pull requests for dashboard and agent dependencies, and monthly ones for GitHub Actions, so CI checks every update before it is merged.
+
 ## Limitations
 
 - **Compliance mappings** are indicative. They only cover what a device configuration can show and are not a formal assessment.
