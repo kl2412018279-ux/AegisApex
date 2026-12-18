@@ -1,6 +1,6 @@
 # Multi-vendor SSH sessions (pulls in a compatible paramiko).
 netmiko==4.8.0
 # Supabase database access: devices, configurations, scans, agent_jobs, Vault RPC.
-supabase==2.32.0
+supabase==2.34.2
 # Loads agent/.env.
 python-dotenv==1.2.4
