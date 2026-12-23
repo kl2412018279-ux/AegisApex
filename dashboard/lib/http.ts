@@ -8,6 +8,21 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * A readable message for anything thrown, including Supabase/PostgREST
+ * errors, which are plain objects with message/code/details rather than
+ * Error instances.
+ */
+export function errorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message || err.name;
+  if (err && typeof err === 'object') {
+    const e = err as { message?: unknown; code?: unknown; details?: unknown; hint?: unknown };
+    const parts = [e.code, e.message, e.details, e.hint].filter((x) => typeof x === 'string' && x.length > 0);
+    if (parts.length) return parts.join(' | ');
+  }
+  return String(err);
+}
+
 /** Converts anything thrown inside a route handler into a JSON response. */
 export function routeError(err: unknown, context: string): NextResponse {
   if (err instanceof HttpError) {

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { generateSmartRollback } from '@/lib/rollback';
 import { checkRateLimit, enforceRateLimit, resetRateLimits } from '@/lib/rateLimit';
 import { ScanBody, RiskBody, AlertChannelBody } from '@/lib/validation';
+import { errorMessage } from '@/lib/http';
 
 describe('generateSmartRollback', () => {
   it('inverts IOS commands and keeps context and exit lines', () => {
@@ -61,5 +62,18 @@ describe('validation', () => {
   it('requires https webhooks and valid emails', () => {
     expect(() => AlertChannelBody.parse({ orgId: id, name: 'x', kind: 'slack', target: 'http://insecure' })).toThrow();
     expect(AlertChannelBody.parse({ orgId: id, name: 'x', kind: 'email', target: 'ops@example.com' }).minSeverity).toBe('HIGH');
+  });
+});
+
+describe('errorMessage', () => {
+  it('uses the message of an Error', () => {
+    expect(errorMessage(new Error('fetch failed'))).toBe('fetch failed');
+  });
+  it('reads Supabase/PostgREST error objects', () => {
+    expect(errorMessage({ code: '42P01', message: 'relation "alert_events" does not exist', details: null, hint: null }))
+      .toBe('42P01 | relation "alert_events" does not exist');
+  });
+  it('falls back to String() for anything else', () => {
+    expect(errorMessage('boom')).toBe('boom');
   });
 });
