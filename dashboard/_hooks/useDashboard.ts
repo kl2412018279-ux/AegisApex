@@ -2,7 +2,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
-import { supabase } from '@/lib/supabase';
 import { sanitizeConfig } from '@/lib/sanitizer';
 import { exportBulkPDF } from '@/lib/bulkExport';
 
@@ -12,6 +11,7 @@ import { api } from '../_utils/api';
 import { buildImpactMarkdown } from '../_utils/impactMarkdown';
 import { loadDevices, loadLatestScan, latestScanRef, configText } from './dashboardData';
 import { watchJob } from './jobWatcher';
+import { useLiveDeviceUpdates } from './liveUpdates';
 
 export function useDashboard() {
   const [isDarkMode, setIsDarkMode] = useState<boolean>(true);
@@ -87,15 +87,7 @@ export function useDashboard() {
   }, [selectedDevice?.id, fetchScanResults]);
 
   // Live device status (online / unreachable / risk) without polling.
-  useEffect(() => {
-    const channel = supabase
-      .channel('devices-live')
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'devices' }, () => fetchDevices())
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [fetchDevices]);
+  useLiveDeviceUpdates(fetchDevices);
 
   async function persistRisk(deviceId: string, riskLevel: string) {
     try {
