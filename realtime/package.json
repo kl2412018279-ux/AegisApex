@@ -1,0 +1,23 @@
+{
+  "name": "aegisapex-realtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live device and job updates for the AegisApex dashboard (Express + Socket.IO)",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "tsc -p tsconfig.json --outDir .test-build && node --test \".test-build/test/*.test.js\""
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "express": "5.1.0",
+    "socket.io": "4.8.1"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.8",
+    "socket.io-client": "4.8.1",
+    "typescript": "5.9.3"
+  }
+}

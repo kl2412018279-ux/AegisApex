@@ -1,0 +1,49 @@
+{
+  "name": "aegisapex-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only REST API for AegisApex (NestJS + Prisma)",
+  "scripts": {
+    "postinstall": "prisma generate",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "jest",
+    "test:e2e": "jest --config test/jest-e2e.json --runInBand"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.15",
+    "@nestjs/core": "11.2.15",
+    "@nestjs/platform-express": "11.2.15",
+    "@prisma/client": "6.19.3",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "11.2.15",
+    "@types/express": "^5.0.6",
+    "@types/jest": "29.5.14",
+    "@types/node": "22.20.8",
+    "@types/supertest": "6.0.3",
+    "jest": "29.7.0",
+    "prisma": "6.19.3",
+    "supertest": "7.3.2",
+    "ts-jest": "29.4.16",
+    "typescript": "5.9.3"
+  },
+  "jest": {
+    "rootDir": ".",
+    "testMatch": [
+      "<rootDir>/src/**/*.spec.ts"
+    ],
+    "transform": {
+      "^.+\\.ts$": "ts-jest"
+    },
+    "testEnvironment": "node"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "deepmerge-ts": "8.0.3"
+  }
+}

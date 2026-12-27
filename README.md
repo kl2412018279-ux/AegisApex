@@ -10,11 +10,13 @@
 
 Network device security posture for multi-vendor fleets: SSH config and version collection, deterministic CIS checks with compliance mapping, CVE intelligence (NVD + CISA KEV + EPSS), configuration change tracking, alerting, and an approval-gated remediation workflow. An LLM (Groq) writes summaries but never decides a risk rating on its own.
 
-Three parts:
+Three core parts, plus two optional services:
 
 - **`agent/`**: a Python worker that runs inside your network. It SSHes to devices using pinned host keys and talks to Supabase over outbound HTTPS only.
 - **`supabase/`**: Postgres with Row Level Security, Vault for device credentials, and Realtime for live updates.
 - **`dashboard/`**: a Next.js app and API (Vercel-ready). It handles auth and roles, the rule engine, CVE intelligence, the AI calls, alerts and cron.
+- **`api/`** (optional): a read-only REST API built with NestJS and Prisma, so other tools can read devices, scans and alerts with an API key. See [`api/README.md`](api/README.md).
+- **`realtime/`** (optional): an Express + Socket.IO server that pushes live device and job updates to signed-in users. See [`realtime/README.md`](realtime/README.md).
 
 The dashboard never connects to devices. It queues jobs in `agent_jobs`; the agent, running somewhere that can reach the devices, picks them up.
 
@@ -40,6 +42,9 @@ flowchart LR
     dash --> intel["NVD, CISA KEV, EPSS"]
     dash --> alerts["Slack, Teams, email"]
     users(["Users"]) -->|"sign in"| dash
+    api["api/ NestJS + Prisma<br/>(read-only REST)"] -.->|"Prisma"| db
+    rt["realtime/ Express + Socket.IO"] -.->|"change feed"| db
+    rt -.->|"live updates"| users
 ```
 
 ### How the risk level is decided
@@ -139,11 +144,13 @@ Users get access through an organization membership. Admins add people from **Ad
 ```bash
 cd dashboard && pnpm lint && pnpm typecheck && pnpm test
 cd agent && pip install -r requirements-dev.txt && python -m pytest -q tests
+cd api && npm ci && npm test                 # e2e: see api/README.md
+cd realtime && npm ci && npm test
 ```
 
-CI (`.github/workflows/ci.yml`) runs the dashboard checks, the agent tests and the migration/RLS test against Postgres 16.
+CI (`.github/workflows/ci.yml`) runs the dashboard checks, the agent tests, the migration/RLS test against Postgres 16, the API's unit and end-to-end tests (against a database built from the migrations), and the realtime server's tests.
 
-Dependabot (`.github/dependabot.yml`) opens weekly pull requests for dashboard and agent dependencies, and monthly ones for GitHub Actions, so CI checks every update before it is merged.
+Dependabot (`.github/dependabot.yml`) opens weekly pull requests for dashboard, agent, API and realtime dependencies, and monthly ones for GitHub Actions, so CI checks every update before it is merged.
 
 ## Limitations
 
