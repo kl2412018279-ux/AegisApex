@@ -10,14 +10,14 @@
     "test": "tsc -p tsconfig.json --outDir .test-build && node --test \".test-build/test/*.test.js\""
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.120.0",
-    "express": "5.1.0",
-    "socket.io": "4.8.1"
+    "@supabase/supabase-js": "2.121.0",
+    "express": "5.3.0",
+    "socket.io": "4.8.4"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
     "@types/node": "22.20.8",
-    "socket.io-client": "4.8.1",
+    "socket.io-client": "4.8.4",
     "typescript": "5.9.3"
   }
 }
