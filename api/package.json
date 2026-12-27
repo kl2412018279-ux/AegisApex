@@ -27,7 +27,7 @@
     "@types/node": "22.20.8",
     "@types/supertest": "6.0.3",
     "jest": "29.7.0",
-    "prisma": "6.19.3",
+    "prisma": "8.0.1",
     "supertest": "7.3.2",
     "ts-jest": "29.4.16",
     "typescript": "5.9.3"
